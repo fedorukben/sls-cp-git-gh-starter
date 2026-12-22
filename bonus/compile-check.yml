@@ -1,0 +1,54 @@
+# ============================================================
+# Ontario Tech University | Student Learning Support (SLS)
+# Teaching and Learning Centre · Coding and Programming
+# ------------------------------------------------------------
+# File:        compile-check.yml
+# Topic:       Git and GitHub (C&P Primers)
+# Course:      CSCI 2020U
+# Description: A GitHub Actions workflow that compiles and runs the
+#              team roster on every push and pull request, giving each
+#              PR a green tick or a red cross.
+# Author:      Benjamin D. Fedoruk
+# Contact:     Benjamin.Fedoruk@ontariotechu.ca
+# Created:     2026-12-22
+# License:     SPDX-License-Identifier: MIT  (see LICENSE)
+#
+# This is a learning resource, not an assignment solution.
+# Do not submit it, or adapt it and submit it, as your own work.
+# ============================================================
+#
+# Put this file in your repo at:  .github/workflows/compile-check.yml
+# GitHub only looks for workflows in that exact folder.
+
+# The name shown on the Actions tab.
+name: compile-check
+
+# WHEN to run: every push to any branch, and every pull request.
+on:
+  push:
+  pull_request:
+
+# WHAT to run. A "job" runs on a fresh virtual machine that GitHub
+# starts up just for this check and throws away afterwards.
+jobs:
+  compile-check:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Download the repo's code onto the fresh machine.
+      - uses: actions/checkout@v4
+
+      # 2. Install Java on it.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # 3. Compile. If javac fails, the job stops here with a red cross.
+      - name: Compile
+        run: javac -d out src/TeamRoster.java
+
+      # 4. Run the program, to prove it doesn't crash.
+      #    (In a project with JUnit tests, this is where you'd run
+      #    "mvn test" instead, so a failing test also gives a red cross.)
+      - name: Run
+        run: java -cp out TeamRoster
